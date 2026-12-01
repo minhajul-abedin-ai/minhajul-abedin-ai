@@ -94,7 +94,7 @@ test('keyboard and pointer can close mobile navigation', () => {
 test('Pages CI tests site and skips deployment until Pages is enabled for Actions', () => {
   assert.match(workflow, /node --test/);
   assert.match(workflow, /path: site/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\/deploy-pages@v5/);
   assert.match(workflow, /pages_check:/);
   assert.match(workflow, /needs\.pages_check\.outputs\.ready == 'true'/);
   assert.match(workflow, /'404'/);
