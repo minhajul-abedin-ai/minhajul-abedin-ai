@@ -22,9 +22,9 @@ test('website contains visitor journey, repository explorer, and contact', () =>
 });
 
 test('internal navigation has unique and present anchor IDs', () => {
-  const ids = [...html.matchAll(/\bid="([A-Za-z0-9_-]+)"/g)].map(m => m[1]);
+  const ids = [...html.matchAll(/\\bid="([A-Za-z0-9_-]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'duplicate id');
-  const anchors = [...html.matchAll(/href="#([^"\s]+)"/g)].map(m => m[1]);
+  const anchors = [...html.matchAll(/href="#([^"\\s]+)"/g)].map(m => m[1]);
   assert.ok(anchors.length >= 7);
   for (const anchor of anchors) assert.ok(ids.includes(anchor), `missing anchor #${anchor}`);
 });
@@ -53,8 +53,8 @@ test('safe public repository links and DOM text rendering', () => {
   assert.equal(repoUrl('javascript:alert(1)'), null);
   assert.equal(repoUrl('..'), null);
   assert.equal(safeRepoName('valid-repo.1'), true);
-  assert.match(app, /description\.textContent = repo\.description/);
-  assert.match(app, /heading\.textContent = repo\.label/);
+  assert.match(app, /description\\.textContent = repo\\.description/);
+  assert.match(app, /heading\\.textContent = repo\\.label/);
 });
 
 test('search, categories, and ordering work for verified public fallback projects', () => {
@@ -69,35 +69,47 @@ test('search, categories, and ordering work for verified public fallback project
 });
 
 test('fallback does not pretend it knows live star counts or update times', () => {
-  assert.match(app, /querySelector\('\[value="updated"\]'\)\.disabled = true/);
-  assert.match(app, /querySelector\('\[value="stars"\]'\)\.disabled = true/);
+  assert.match(app, /querySelector\\('\\[value="updated"\\]'\\)\\.disabled = true/);
+  assert.match(app, /querySelector\\('\\[value="stars"\\]'\\)\\.disabled = true/);
   assert.match(app, /GitHub API HTTP/);
 });
 
 test('mobile layout cannot overflow from decorative background and supports reduced motion', () => {
-  assert.match(css, /\.ambient-one\{[^}]*right:0/);
-  assert.match(css, /html,body\{overflow-x:clip\}/);
-  assert.match(css, /@media\(max-width:610px\)/);
+  assert.match(css, /\\.ambient-one\\{[^}]*right:0/);
+  assert.match(css, /html,body\\{overflow-x:clip\\}/);
+  assert.match(css, /@media\\(max-width:610px\\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /focus-visible/);
   assert.ok(!css.includes('fonts.googleapis.com'), 'unexpected third-party font download');
 });
 
 test('keyboard and pointer can close mobile navigation', () => {
-  assert.match(app, /event\.key === 'Escape'/);
-  assert.match(app, /closeMenu\(true\)/);
-  assert.match(app, /!nav\.contains\(event\.target\)/);
-  assert.match(app, /window\.addEventListener\('resize'/);
+  assert.match(app, /event\\.key === 'Escape'/);
+  assert.match(app, /closeMenu\\(true\\)/);
+  assert.match(app, /!nav\\.contains\\(event\\.target\\)/);
+  assert.match(app, /window\\.addEventListener\\('resize'/);
   assert.match(html, /id="visibleCount" aria-live="polite"/);
 });
 
 test('Pages CI tests site and skips deployment until Pages is enabled for Actions', () => {
   assert.match(workflow, /node --test/);
   assert.match(workflow, /path: site/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\\/deploy-pages@v5/);
   assert.match(workflow, /pages_check:/);
-  assert.match(workflow, /needs\.pages_check\.outputs\.ready == 'true'/);
+  assert.match(workflow, /needs\\.pages_check\\.outputs\\.ready == 'true'/);
   assert.match(workflow, /'404'/);
   assert.match(docs, /Settings → Pages/);
-  assert.match(docs, /file:\/\//);
+  assert.match(docs, /file:\\/\\//);
+});
+
+test('all GitHub Actions used by the Pages workflow support the Node.js 24 runner', () => {
+  for (const action of [
+    'actions/checkout@v7',
+    'actions/setup-node@v7',
+    'actions/configure-pages@v6',
+    'actions/upload-pages-artifact@v5',
+    'actions/deploy-pages@v5',
+  ]) {
+    assert.ok(workflow.includes(action), `missing Node.js 24-compatible action: ${action}`);
+  }
 });
