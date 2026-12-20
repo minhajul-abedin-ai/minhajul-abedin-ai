@@ -14,7 +14,7 @@ const curated = () => PROJECT_CATALOG.map(p => normaliseRepo(publicRepo(p))).fil
 
 test('website contains visitor journey, repository explorer, and contact', () => {
   for (const id of ['main', 'featured', 'explore', 'journey', 'skills', 'contact', 'repoGrid', 'repoSearch', 'repoFilters']) {
-    assert.match(html, new RegExp(`id="${id}"`));
+    assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /<meta name="description"/);
   assert.match(html, /<a class="skip-link"/);
@@ -26,7 +26,7 @@ test('internal navigation has unique and present anchor IDs', () => {
   assert.equal(new Set(ids).size, ids.length, 'duplicate id');
   const anchors = [...html.matchAll(/href="#([^"\s]+)"/g)].map(m => m[1]);
   assert.ok(anchors.length >= 7);
-  for (const anchor of anchors) assert.ok(ids.includes(anchor), `missing anchor #${anchor}`);
+  for (const anchor of anchors) assert.ok(ids.includes(anchor), 'missing anchor #' + anchor);
 });
 
 test('verified public catalog covers nine public project repositories, excluding private work', () => {
@@ -94,10 +94,22 @@ test('keyboard and pointer can close mobile navigation', () => {
 test('Pages CI tests site and skips deployment until Pages is enabled for Actions', () => {
   assert.match(workflow, /node --test/);
   assert.match(workflow, /path: site/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\/deploy-pages@v5/);
   assert.match(workflow, /pages_check:/);
   assert.match(workflow, /needs\.pages_check\.outputs\.ready == 'true'/);
   assert.match(workflow, /'404'/);
   assert.match(docs, /Settings → Pages/);
   assert.match(docs, /file:\/\//);
+});
+
+test('all GitHub Actions used by the Pages workflow support the Node.js 24 runner', () => {
+  for (const action of [
+    'actions/checkout@v7',
+    'actions/setup-node@v7',
+    'actions/configure-pages@v6',
+    'actions/upload-pages-artifact@v5',
+    'actions/deploy-pages@v5',
+  ]) {
+    assert.ok(workflow.includes(action), 'missing Node.js 24-compatible action: ' + action);
+  }
 });
